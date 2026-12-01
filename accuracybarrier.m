@@ -1,13 +1,13 @@
 % Compares regularized approximation, numerically orthogonalised 
 % approximation and Vandermonde with Arnoldi.
-% This script reproduces Figure 3 and 4.
+% This script reproduces Figure 2.
 
-% !!! This script requires Chebfun.
+% This script requires Chebfun.
 
 f = @(x) 1./(10-9*x);
 m = 1000;
 pts = chebpts(m);
-nlist = 2:2:100;
+nlist = 2:2:80;
 err_backslash = []; err_lsqminnorm = []; err_vwa = []; err_QR = []; 
 err_TQVD = []; err_tikh = [];
 warning('off');     % ill-conditioned matrices
@@ -49,21 +49,32 @@ for n = nlist
 end
 
 %% plot of the convergence behaviour
+load('exactbenchmark.mat');
+ok = ~isnan(err_ls);
+gray = 0.8*[1 1 1];
 figure('Position', [100 100 1000 500]); 
-semilogy(nlist, err_backslash,'ok','MarkerSize',10); hold on;
+semilogy(nlist, err_lsfl, 'Color', gray, 'LineWidth', 2, 'HandleVisibility', 'off'); hold on;
+semilogy(nlist(ok), err_ls(ok), 'Color', gray, 'LineWidth', 2, 'HandleVisibility', 'off');   
+semilogy(nlist, err_backslash,'ok','MarkerSize',10); 
 semilogy(nlist, err_tikh,'.k','MarkerSize',15);
 semilogy(nlist, err_TQVD,'sk','MarkerSize',10);
 semilogy(nlist, err_QR,'xk','MarkerSize',10);
 semilogy(nlist, err_lsqminnorm,'dk','MarkerSize',10);
-semilogy(nlist, err_vwa,'+k','MarkerSize',7);
+semilogy(nlist, err_vwa,'+k','MarkerSize',7); 
 set(gca,'FontSize',18); grid on;
-xlabel('n','Interpreter','latex','FontSize',22); 
+xlabel('N','Interpreter','latex','FontSize',22); ylim([1e-16,inf])
 ylabel('uniform error in sample points','Interpreter','latex','FontSize',22);
-xticks([0 20 50 100 150]);
-text(19,10^(-12.8),'based on Arnoldi basis $\rightarrow$','Interpreter','latex','FontSize',16);
+xticks([0 20 40 60 80]);
+plot([53.5 53.5 55], [10^(-14.85) 10^(-15.3) 10^(-15.3)], 'Color', gray, 'LineWidth', 1, 'HandleVisibility', 'off');
+plot(55, 10^(-15.3), '>', 'Color', gray, 'MarkerFaceColor', gray, 'MarkerSize', 5, 'HandleVisibility', 'off');
+text(56.2, 10^(-15.3), 'different numerical span', 'Interpreter', 'latex', 'FontSize', 16, 'Color', gray);
+text(55, 1.5*10^(-13), 'LS in numerical span', 'Rotation', -14, 'Color', gray, 'FontSize', 16, ...
+     'Interpreter', 'latex', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom');
+text(33.3, 1e-12, 'LS in exact span', 'Rotation', -45, 'Color', gray, 'FontSize', 16, ...
+     'Interpreter', 'latex', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top');
 legend("backslash",'backslash on Tikhonov regularized system','TSVD',...
     'numerical orthogonalisation via QR', "lsqminnorm",...
-    'Vandermonde with Arnoldi','FontSize',20,'Interpreter','latex');
+    'Vandermonde with Arnoldi', 'FontSize',20,'Interpreter','latex');
 exportgraphics(gca, 'comparison.pdf');
 
 %% singular value profile of the synthesis operator

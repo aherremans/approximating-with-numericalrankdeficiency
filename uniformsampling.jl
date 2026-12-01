@@ -1,6 +1,6 @@
 # Compute the maximum of the inverse (regularized) Christoffel function for the Fourier extension frame 
 # and confirm the results by computing an approximation with linear oversampling.
-# This script reproduces Figure 9 and 10.
+# This script reproduces Figure 5(b) and 5(c).
 
 using Pkg
 Pkg.activate("env")
@@ -122,10 +122,10 @@ savefig(p2,"uniformsampling2.pdf")
 ##                                  Approximations                                    ##
 ########################################################################################   
 println("Computing the numerical approximations.")
-nlist = (2:2:18).^2
-epsilon = 100*eps(Float64)
-oversamplingfactor1 = 3
-oversamplingfactor2 = 10
+nlist = (2:2:20).^2 .+ 1
+epsilon = 100*eps(Float64)  # note that eps(..) is twice the unit roundoff
+oversamplingfactor1 = 5
+oversamplingfactor2 = 15
 reps = 10
 quad_list = zeros(length(nlist),1)
 lin_list1 = zeros(length(nlist),reps)
@@ -172,7 +172,7 @@ for i = 1:length(nlist)
     quad_list[i] = norm(abs.(approx.(errgrid) - F))/sqrt(length(errgrid))
 
     for j = 1:reps
-        # linear oversampling (factor of 3)
+        # linear oversampling (factor of 5)
         samples = 2W*rand(oversamplingfactor1*n) .- W
         A = BasisFunctions.leastsquares_matrix(B,samples)/sqrt(length(samples))
         c = tsvd(A,epsilon,f.(samples)/sqrt(length(samples)))
@@ -195,15 +195,15 @@ curve_min1       = 10 .^ (log10.(mean_curve1) .- std_curve1)
 curve_max1       = 10 .^ (log10.(mean_curve1) .+ std_curve1)
 mean_curve2      = 10 .^ mean(log10.(lin_list2), dims=2)
 std_curve2       = std(log10.(lin_list2), dims=2)
-curve_min2       = 10 .^ (log10.(mean_curve2) .- std_curve1)
-curve_max2       = 10 .^ (log10.(mean_curve2) .+ std_curve1)
+curve_min2       = 10 .^ (log10.(mean_curve2) .- std_curve2)
+curve_max2       = 10 .^ (log10.(mean_curve2) .+ std_curve2)
 
-FS = 12
-p3 = plot(sqrt.(nlist),quad_list,yscale=:log10,xlabel=L"\sqrt{n}",ylabel=L"$L^2$ error",label="", ylims=(1e-13,1e1), xlims=(0,23), colour=:black, xtickfontsize=FS,ytickfontsize=FS,legendfontsize=FS,xguidefontsize=16, style=:dash, yguidefontsize=14, top_margin=5Plots.mm,yticks=[1e-10,1e-5,1e0],linewidth=1.2)
+FS = 14
+p3 = plot(sqrt.(nlist),quad_list,yscale=:log10,xlabel=L"\sqrt{n}",ylabel=L"$L^2$-error",label="", ylims=(1e-16,1e1), xlims=(0,26), colour=:black, xtickfontsize=FS,ytickfontsize=FS,legendfontsize=FS,xguidefontsize=18, style=:dash, yguidefontsize=18, top_margin=5Plots.mm,yticks=[1e-15,1e-10,1e-5,1e0],linewidth=1.2)
 plot!(sqrt.(nlist),mean_curve1,shape=:circle,label="", colour=:black)
 plot!(vcat(sqrt.(nlist), reverse(sqrt.(nlist))), vcat(curve_min1, reverse(curve_max1)), seriestype =:shape, color=:black, alpha=0.08, label="", linewidth=0)
 plot!(sqrt.(nlist),mean_curve2,shape=:circle,label="", colour=:black)
 plot!(vcat(sqrt.(nlist), reverse(sqrt.(nlist))), vcat(curve_min2, reverse(curve_max2)), seriestype =:shape, color=:black, alpha=0.08, label="", linewidth=0)
-annotate!(20.5, 10^(-10.9),(L"m = 10n",14))
-annotate!(20.3, 10^(-8.4),(L"m = 3n",14))
+annotate!(sqrt(nlist[end])+3.2, mean_curve2[end],(L"m = 15n",FS))
+annotate!(sqrt(nlist[end])+3, mean_curve1[end],(L"m = 5n",FS))
 savefig(p3,"uniformsampling3.pdf")

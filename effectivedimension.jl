@@ -1,5 +1,5 @@
 # This script computes the effective dimension of a one-dimensional Fourier extension frame.
-# This script reproduces Figure 8.
+# This script reproduces Figure 5(a).
 
 using Pkg
 Pkg.activate("env")
@@ -38,7 +38,7 @@ u_dp = 100*eps(Float64)
 doflist_dp = compute_effective_dimension.(n,Wlist,u_dp)
 
 FS = 14
-p1 = plot(Wlist,doflist_dp,label="",ylabel=L"n^\epsilon",shape=:circle,xlabel=L"W",seriescolor=:black, ylims=(0,200))
+p1 = plot(Wlist,doflist_dp,label="",ylabel=L"\hat{n}^\epsilon",shape=:circle,xlabel=L"W",seriescolor=:black, ylims=(0,200))
 plot!(Wlist,ceil.(2*n*Wlist) .+ 2 .+ 2/pi^2*(log(8/u_dp^2) + 1)*log(4n),style=:dash,label="",seriescolor=:black,xtickfontsize=FS,ytickfontsize=FS,legendfontsize=FS,xguidefontsize=16, yguidefontsize=16)
 plot!(Wlist,141*ones(length(Wlist)),linecolor=:black,label="",style=:dash)
 annotate!(0.26,175,Plots.text("theoretical bound", rotation = 21, pointsize = 12))
@@ -52,7 +52,7 @@ u_sp = 100*eps(Float32)
 doflist_sp = compute_effective_dimension.(n,Wlist,u_sp)
 
 FS = 14
-p2 = plot(Wlist,doflist_sp,label="",ylabel=L"n^\epsilon",shape=:circle,xlabel=L"W",seriescolor=:black, ylims=(0,200))
+p2 = plot(Wlist,doflist_sp,label="",ylabel=L"\hat{n}^\epsilon",shape=:circle,xlabel=L"W",seriescolor=:black, ylims=(0,200))
 plot!(Wlist,ceil.(2*n*Wlist) .+ 2 .+ 2/pi^2*(log(8/u_sp^2) + 1)*log(4n),style=:dash,label="",seriescolor=:black,xtickfontsize=FS,ytickfontsize=FS,legendfontsize=FS,xguidefontsize=16, yguidefontsize=16)
 plot!(Wlist,141*ones(length(Wlist)),linecolor=:black,label="",style=:dash)
 annotate!(0.12,84,Plots.text("theoretical bound", rotation = 21, pointsize = 12))
